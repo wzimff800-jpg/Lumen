@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090c12" />
+  <meta name="description" content="Lumen: organize tarefas, hábitos, notas e seu dia com ajuda de uma inteligência artificial." />
+  <title>Lumen — clareza para o que importa</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#inicio" aria-label="Lumen início">
+        <span class="brand-mark"><span></span></span>
+        <span class="brand-copy"><strong>LUMEN</strong><small>PERSONAL WORKSPACE</small></span>
+      </a>
+
+      <div class="workspace-label">ESPAÇO DE TRABALHO</div>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <button class="nav-item active" data-page="home"><span class="nav-icon" data-icon="home"></span><span>Visão geral</span><kbd>⌘ 1</kbd></button>
+        <button class="nav-item" data-page="tasks"><span class="nav-icon" data-icon="check-square"></span><span>Tarefas</span><span class="nav-count" id="navTaskCount">0</span></button>
+        <button class="nav-item" data-page="habits"><span class="nav-icon" data-icon="activity"></span><span>Hábitos</span></button>
+        <button class="nav-item" data-page="calendar"><span class="nav-icon" data-icon="calendar"></span><span>Agenda</span></button>
+        <button class="nav-item" data-page="notes"><span class="nav-icon" data-icon="file-text"></span><span>Anotações</span></button>
+      </nav>
+
+      <div class="workspace-label second-label">ASSISTENTE</div>
+      <nav class="main-nav">
+        <button class="nav-item" data-page="assistant"><span class="nav-icon ai-nav-icon" data-icon="sparkles"></span><span>Conversar com Lumen</span><span class="online-dot"></span></button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="privacy-card">
+          <span class="privacy-icon" data-icon="shield-check"></span>
+          <div><strong>Seu espaço, suas regras</strong><p>Seus dados ficam neste dispositivo.</p></div>
+        </div>
+        <button class="profile-button" id="profileButton" aria-expanded="false">
+          <span class="avatar">L</span><span class="profile-copy"><strong>Meu espaço</strong><small>Plano pessoal · gratuito</small></span><span class="more-icon" data-icon="more-horizontal"></span>
+        </button>
+        <div class="profile-menu hidden" id="profileMenu">
+          <button id="exportBackup"><span data-icon="download"></span> Exportar backup</button>
+          <button id="importBackupButton"><span data-icon="upload"></span> Importar backup</button>
+          <button id="resetWorkspace" class="danger-menu"><span data-icon="trash"></span> Limpar meu espaço</button>
+          <input id="importBackupFile" type="file" accept="application/json,.json" hidden />
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="mobileMenu" aria-label="Abrir menu"><span data-icon="menu"></span></button>
+          <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><strong id="breadcrumbCurrent">Visão geral</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <div class="connection-state" id="connectionState"><span class="state-dot"></span><span>Modo local</span></div>
+          <button class="icon-button" id="searchToggle" aria-label="Pesquisar"><span data-icon="search"></span></button>
+          <button class="top-add-button" id="topAddTask"><span data-icon="plus"></span><span>Nova tarefa</span></button>
+        </div>
+      </header>
+
+      <div class="search-bar hidden" id="searchBar"><span data-icon="search"></span><input id="globalSearch" type="search" placeholder="Buscar tarefa, hábito ou anotação..." autocomplete="off" /><kbd>ESC</kbd></div>
+
+      <div class="page-wrap" id="pageWrap">
+        <section class="page active" id="page-home">
+          <div class="page-heading home-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span><span id="todayLabel">SEU DIA, EM FOCO</span></div><h1>Vamos colocar as<br class="mobile-break" /> ideias em <span class="gradient-text">movimento.</span></h1><p>Um passo de cada vez. O importante é saber qual vem primeiro.</p></div>
+            <div class="date-pill"><span data-icon="calendar-days"></span><span id="currentDate"></span></div>
+          </div>
+
+          <section class="hero-card">
+            <div class="hero-grid"></div><div class="hero-orb orb-one"></div><div class="hero-orb orb-two"></div>
+            <div class="hero-content"><div class="hero-kicker"><span class="sparkle-dot"></span> SEU CENTRO DE COMANDO</div><h2>Menos ruído.<br /><em>Mais intenção.</em></h2><p>Organize o que está na sua cabeça e transforme planos em próximos passos possíveis.</p><button class="hero-button" id="heroChat">Planejar meu dia <span data-icon="arrow-up-right"></span></button></div>
+            <div class="hero-side-note"><span class="note-line"></span><span>CLAREZA<br />COMEÇA AQUI</span></div>
+            <div class="hero-index">01 <span>/</span> 04</div>
+          </section>
+
+          <div class="stats-grid" id="statsGrid">
+            <article class="stat-card"><div class="stat-top"><span>Tarefas em aberto</span><span class="stat-icon" data-icon="layers"></span></div><div class="stat-number" id="openStat">0</div><div class="stat-foot"><span class="stat-indicator neutral"></span><span>O que ainda pede atenção</span></div></article>
+            <article class="stat-card"><div class="stat-top"><span>Concluídas hoje</span><span class="stat-icon" data-icon="check-circle"></span></div><div class="stat-number" id="doneStat">0</div><div class="stat-foot"><span class="stat-indicator positive"></span><span>Pequenos avanços contam</span></div></article>
+            <article class="stat-card"><div class="stat-top"><span>Hábitos de hoje</span><span class="stat-icon" data-icon="activity"></span></div><div class="stat-number"><span id="habitStat">0</span><small id="habitTotal"> / 0</small></div><div class="stat-foot"><span class="stat-indicator blue"></span><span>Constância, não perfeição</span></div></article>
+            <article class="stat-card progress-stat"><div class="stat-top"><span>Ritmo do dia</span><span class="stat-icon" data-icon="chart-no-axes-column-increasing"></span></div><div class="progress-stat-row"><div class="stat-number" id="progressStat">0<small>%</small></div><div class="mini-ring" id="miniRing"><span></span></div></div><div class="stat-foot"><span>Seu progresso de hoje</span></div></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel today-panel">
+              <div class="panel-heading"><div><div class="section-kicker">AGORA</div><h3>Seu plano de hoje</h3></div><button class="text-button" data-go="tasks">Ver todas <span data-icon="arrow-right"></span></button></div>
+              <div class="today-task-list" id="todayTaskList"></div>
+              <button class="add-inline" id="inlineAddTask"><span data-icon="plus-circle"></span> Adicionar uma tarefa</button>
+            </section>
+
+            <section class="panel habits-panel">
+              <div class="panel-heading"><div><div class="section-kicker">CONSISTÊNCIA</div><h3>Hábitos em foco</h3></div><button class="icon-button subtle" data-go="habits" aria-label="Abrir hábitos"><span data-icon="arrow-up-right"></span></button></div>
+              <div id="homeHabits" class="home-habits"></div>
+              <button class="add-inline" id="inlineAddHabit"><span data-icon="plus-circle"></span> Criar hábito</button>
+            </section>
+
+            <section class="panel week-panel">
+              <div class="panel-heading"><div><div class="section-kicker">VISÃO GERAL</div><h3>Seu ritmo na semana</h3></div><span class="week-caption">ÚLTIMOS 7 DIAS</span></div>
+              <div class="week-chart" id="weekChart"></div>
+              <div class="chart-legend"><span><i class="legend-dot"></i> Tarefas concluídas</span><strong id="weekTotal">0 no total</strong></div>
+            </section>
+
+            <section class="panel assistant-card">
+              <div class="assistant-card-top"><span class="assistant-avatar"><span data-icon="sparkles"></span></span><span class="assistant-status"><i></i> DISPONÍVEL</span></div>
+              <div class="section-kicker">SEU ASSISTENTE</div><h3>Uma ideia de cada vez.</h3><p>Converse sobre sua rotina, organize prioridades ou tire os planos da cabeça.</p>
+              <button class="assistant-open" id="openAssistant">Abrir conversa <span data-icon="arrow-up-right"></span></button>
+              <div class="assistant-decoration">L</div>
+            </section>
+          </div>
+          <footer class="page-footer"><span>FEITO PARA TRAZER CLAREZA AO SEU DIA</span><span>LUMEN <i>·</i> 01</span></footer>
+        </section>
+
+        <section class="page" id="page-tasks">
+          <div class="page-heading compact-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> ORGANIZAÇÃO</div><h1>Suas <span class="gradient-text">tarefas.</span></h1><p>Tire as pendências da cabeça e coloque cada coisa no seu lugar.</p></div><button class="primary-button" id="tasksAddButton"><span data-icon="plus"></span> Nova tarefa</button></div>
+          <div class="task-toolbar"><div class="filter-tabs" id="taskFilters"><button class="filter-tab active" data-filter="all">Todas <span id="allCount">0</span></button><button class="filter-tab" data-filter="pending">Pendentes <span id="pendingCount">0</span></button><button class="filter-tab" data-filter="done">Concluídas <span id="completedCount">0</span></button></div><select id="taskSort" class="sort-select" aria-label="Ordenar tarefas"><option value="date">Ordenar por data</option><option value="priority">Ordenar por prioridade</option><option value="created">Mais recentes</option></select></div>
+          <div class="tasks-container" id="tasksContainer"></div>
+        </section>
+
+        <section class="page" id="page-habits">
+          <div class="page-heading compact-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> PEQUENAS REPETIÇÕES</div><h1>Construa seu <span class="gradient-text">ritmo.</span></h1><p>Hábitos simples que, com o tempo, ajudam a sustentar seus objetivos.</p></div><button class="primary-button" id="habitsAddButton"><span data-icon="plus"></span> Novo hábito</button></div>
+          <div class="habit-summary" id="habitSummary"></div>
+          <div class="habit-grid" id="habitGrid"></div>
+        </section>
+
+        <section class="page" id="page-calendar">
+          <div class="page-heading compact-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> PLANEJAMENTO</div><h1>Olhe para o <span class="gradient-text">caminho.</span></h1><p>Uma visão simples dos compromissos e tarefas que vêm pela frente.</p></div><button class="primary-button" id="calendarAddButton"><span data-icon="plus"></span> Nova tarefa</button></div>
+          <div class="calendar-layout"><section class="panel calendar-main"><div class="calendar-top"><div><div class="section-kicker">AGENDA</div><h3 id="calendarMonth"></h3></div><div class="calendar-arrows"><button class="icon-button subtle" id="prevMonth" aria-label="Mês anterior"><span data-icon="chevron-left"></span></button><button class="icon-button subtle" id="nextMonth" aria-label="Próximo mês"><span data-icon="chevron-right"></span></button></div></div><div class="calendar-grid" id="calendarGrid"></div></section><section class="panel selected-day-panel"><div class="section-kicker">DETALHES DO DIA</div><h3 id="selectedDayTitle">Selecione uma data</h3><div id="selectedDayTasks"></div></section></div>
+        </section>
+
+        <section class="page" id="page-notes">
+          <div class="page-heading compact-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> CAPTURA DE IDEIAS</div><h1>Deixe as ideias <span class="gradient-text">respirarem.</span></h1><p>Um lugar para guardar pensamentos, lembretes e coisas que não podem se perder.</p></div><button class="primary-button" id="notesAddButton"><span data-icon="plus"></span> Nova anotação</button></div>
+          <div class="notes-grid" id="notesGrid"></div>
+        </section>
+
+        <section class="page assistant-page" id="page-assistant">
+          <div class="assistant-page-heading"><div class="assistant-large-avatar"><span data-icon="sparkles"></span></div><div class="eyebrow"><span class="eyebrow-line"></span> SEU ASSISTENTE PESSOAL</div><h1>Olá. Eu sou a <span class="gradient-text">Lumen.</span></h1><p>Posso ajudar a organizar ideias, estruturar tarefas e encontrar um próximo passo mais claro.</p><div class="ai-mode-label" id="aiModeLabel"><span class="state-dot"></span> Assistente local · sem conexão externa</div></div>
+          <div class="chat-shell">
+            <div class="chat-messages" id="chatMessages"><div class="chat-welcome"><div class="assistant-avatar"><span data-icon="sparkles"></span></div><div><strong>Por onde começamos?</strong><p>Você pode escrever naturalmente. Por exemplo: “Tenho muita coisa para fazer e não sei por onde começar.”</p></div></div></div>
+            <div class="chat-suggestions" id="chatSuggestions"><button data-prompt="Me ajude a planejar meu dia.">Planejar meu dia <span data-icon="arrow-up-right"></span></button><button data-prompt="Faça um resumo das minhas tarefas pendentes.">Ver minhas pendências <span data-icon="arrow-up-right"></span></button><button data-prompt="Quero criar uma rotina mais organizada. Por onde começo?">Organizar minha rotina <span data-icon="arrow-up-right"></span></button></div>
+            <form class="chat-composer" id="chatForm"><textarea id="chatInput" rows="1" placeholder="Escreva uma mensagem para Lumen..." aria-label="Mensagem para Lumen"></textarea><button type="submit" class="send-button" id="sendButton" aria-label="Enviar mensagem"><span data-icon="arrow-up"></span></button><div class="composer-bottom"><span><span data-icon="lock"></span> Suas conversas ficam salvas neste dispositivo.</span><span>ENTER PARA ENVIAR · SHIFT + ENTER PARA PULAR LINHA</span></div></form>
+          </div>
+          <p class="assistant-disclaimer">A Lumen é uma ferramenta de apoio à organização. Revise sugestões importantes e escolha o que faz sentido para você.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head"><div><div class="section-kicker" id="modalKicker">ORGANIZAÇÃO</div><h2 id="modalTitle">Nova tarefa</h2></div><button class="icon-button subtle" id="modalClose" aria-label="Fechar"><span data-icon="x"></span></button></div>
+      <form id="taskForm" class="modal-form">
+        <label class="field-label" for="taskTitle">O que precisa ser feito?</label><input id="taskTitle" class="form-control" maxlength="120" placeholder="Ex.: Estudar matemática por 30 minutos" required />
+        <label class="field-label" for="taskDescription">Detalhes <span>OPCIONAL</span></label><textarea id="taskDescription" class="form-control" rows="3" maxlength="500" placeholder="Adicione uma observação ou o primeiro passo..."></textarea>
+        <div class="form-row"><div><label class="field-label" for="taskDue">Data</label><input id="taskDue" class="form-control" type="date" /></div><div><label class="field-label" for="taskPriority">Prioridade</label><select id="taskPriority" class="form-control"><option value="medium">Normal</option><option value="high">Alta</option><option value="low">Baixa</option></select></div></div>
+        <div class="modal-actions"><button type="button" class="secondary-button" id="modalCancel">Cancelar</button><button type="submit" class="primary-button" id="taskSaveButton">Salvar tarefa <span data-icon="arrow-right"></span></button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
